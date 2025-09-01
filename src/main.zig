@@ -70,27 +70,74 @@ pub fn main() !void {
     // } } };
 
     //SQUARE
+    // const vertices = [_]Vertex{
+    //     Vertex{ .position = .{
+    //         -0.5, 0.5, 0.0,
+    //     }, .color = .{
+    //         1.0, 0.0, 0.0, 1.0,
+    //     } },
+    //     Vertex{ .position = .{
+    //         0.5, 0.5, 0.0,
+    //     }, .color = .{
+    //         0.0, 1.0, 0.0, 1.0,
+    //     } },
+    //     Vertex{ .position = .{
+    //         -0.5, -0.5, 0.0,
+    //     }, .color = .{
+    //         0.0, 0.0, 1.0, 1.0,
+    //     } },
+    //     Vertex{ .position = .{
+    //         0.5, -0.5, 0.0,
+    //     }, .color = .{
+    //         1.0, 1.0, 1.0, 1.0,
+    //     } },
+    // };
+
     const vertices = [_]Vertex{
-        Vertex{ .position = .{
-            -0.5, 0.5, 0.0,
-        }, .color = .{
-            1.0, 0.0, 0.0, 1.0,
-        } },
-        Vertex{ .position = .{
-            0.5, 0.5, 0.0,
-        }, .color = .{
-            0.0, 1.0, 0.0, 1.0,
-        } },
-        Vertex{ .position = .{
-            -0.5, -0.5, 0.0,
-        }, .color = .{
-            0.0, 0.0, 1.0, 1.0,
-        } },
-        Vertex{ .position = .{
-            0.5, -0.5, 0.0,
-        }, .color = .{
-            1.0, 1.0, 1.0, 1.0,
-        } },
+        Vertex{ .position = .{ 0.0, 0.0, 0.0 }, .color = .{ 1.0, 1.0, 1.0, 1.0 } },
+        // Top
+        Vertex{ .position = .{ -0.2, 0.8, 0.0 }, .color = .{ 0.0, 1.0, 0.0, 1.0 } },
+        Vertex{ .position = .{ 0.2, 0.8, 0.0 }, .color = .{ 0.0, 0.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 0.0, 0.8, 0.0 }, .color = .{ 0.0, 1.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 0.0, 1.0, 0.0 }, .color = .{ 1.0, 0.0, 0.0, 1.0 } },
+        // Bottom
+        Vertex{ .position = .{ -0.2, -0.8, 0.0 }, .color = .{ 0.0, 0.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 0.2, -0.8, 0.0 }, .color = .{ 0.0, 1.0, 0.0, 1.0 } },
+        Vertex{ .position = .{ 0.0, -0.8, 0.0 }, .color = .{ 0.0, 1.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 0.0, -1.0, 0.0 }, .color = .{ 1.0, 0.0, 0.0, 1.0 } },
+        // Left
+        Vertex{ .position = .{ -0.8, -0.2, 0.0 }, .color = .{ 0.0, 1.0, 0.0, 1.0 } },
+        Vertex{ .position = .{ -0.8, 0.2, 0.0 }, .color = .{ 0.0, 0.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ -0.8, 0.0, 0.0 }, .color = .{ 0.0, 1.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ -1.0, 0.0, 0.0 }, .color = .{ 1.0, 0.0, 0.0, 1.0 } },
+        // Right
+        Vertex{ .position = .{ 0.8, -0.2, 0.0 }, .color = .{ 0.0, 0.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 0.8, 0.2, 0.0 }, .color = .{ 0.0, 1.0, 0.0, 1.0 } },
+        Vertex{ .position = .{ 0.8, 0.0, 0.0 }, .color = .{ 0.0, 1.0, 1.0, 1.0 } },
+        Vertex{ .position = .{ 1.0, 0.0, 0.0 }, .color = .{ 1.0, 0.0, 0.0, 1.0 } },
+    };
+
+    const indices = [_]u32{
+        // Top
+        0,  1,  3,
+        0,  3,  2,
+        3,  1,  4,
+        3,  4,  2,
+        // Bottom
+        0,  5,  7,
+        0,  7,  6,
+        7,  5,  8,
+        7,  8,  6,
+        // Left
+        0,  9,  11,
+        0,  11, 10,
+        11, 9,  12,
+        11, 12, 10,
+        // Right
+        0,  13, 15,
+        0,  15, 14,
+        15, 13, 16,
+        15, 16, 14,
     };
 
     const vertices_size = @sizeOf(@TypeOf(vertices));
@@ -111,9 +158,26 @@ pub fn main() !void {
     transfer_buffer_mapped.* = vertices;
     ctx.device.unmapTransferBuffer(transfer_buffer);
 
+    const indices_info = sdl3.gpu.BufferCreateInfo{
+        .size = @sizeOf(@TypeOf(indices)),
+        .usage = .{ .index = true },
+    };
+
+    const indices_buffer = try ctx.device.createBuffer(indices_info);
+    defer ctx.device.releaseBuffer(indices_buffer);
+    const indices_tranfers_info = sdl3.gpu.TransferBufferCreateInfo{ .size = @sizeOf(@TypeOf(indices)), .usage = .upload };
+
+    const indices_transfer_buffer = try ctx.device.createTransferBuffer(indices_tranfers_info);
+    defer ctx.device.releaseTransferBuffer(indices_transfer_buffer);
+
+    const indices_transfer_buffer_mapped = @as(*@TypeOf(indices), @ptrCast(@alignCast(try ctx.device.mapTransferBuffer(indices_transfer_buffer, false))));
+    indices_transfer_buffer_mapped.* = indices;
+    ctx.device.unmapTransferBuffer(indices_transfer_buffer);
+
     const upload_cmd_buf = try ctx.device.acquireCommandBuffer();
     const copy_pass = upload_cmd_buf.beginCopyPass();
     copy_pass.uploadToBuffer(.{ .transfer_buffer = transfer_buffer, .offset = 0 }, .{ .buffer = vertex_buffer, .offset = 0, .size = vertices_size }, false);
+    copy_pass.uploadToBuffer(.{ .transfer_buffer = indices_transfer_buffer, .offset = 0 }, .{ .buffer = indices_buffer, .offset = 0, .size = @sizeOf(@TypeOf(indices)) }, false);
     copy_pass.end();
     try upload_cmd_buf.submit();
 
@@ -179,7 +243,7 @@ pub fn main() !void {
 
     const color_target_description = [_]sdl3.gpu.ColorTargetDescription{sdl3.gpu.ColorTargetDescription{ .format = ctx.device.getSwapchainTextureFormat(ctx.window), .blend_state = blend }};
 
-    const pipeline_info = sdl3.gpu.GraphicsPipelineCreateInfo{ .vertex_shader = vertex_shader, .fragment_shader = fragment_shader, .primitive_type = .triangle_strip, .target_info = sdl3.gpu.GraphicsPipelineTargetInfo{ .color_target_descriptions = &color_target_description }, .vertex_input_state = .{ .vertex_attributes = &vertex_buffer_attributes, .vertex_buffer_descriptions = &vertex_buffer_descriptor } };
+    const pipeline_info = sdl3.gpu.GraphicsPipelineCreateInfo{ .vertex_shader = vertex_shader, .fragment_shader = fragment_shader, .primitive_type = .triangle_list, .target_info = sdl3.gpu.GraphicsPipelineTargetInfo{ .color_target_descriptions = &color_target_description }, .vertex_input_state = .{ .vertex_attributes = &vertex_buffer_attributes, .vertex_buffer_descriptions = &vertex_buffer_descriptor } };
 
     const pipeline = try ctx.device.createGraphicsPipeline(pipeline_info);
     defer ctx.device.releaseGraphicsPipeline(pipeline);
@@ -208,10 +272,12 @@ pub fn main() !void {
         render_pass.bindGraphicsPipeline(pipeline);
 
         const buffer_bind = [_]sdl3.gpu.BufferBinding{sdl3.gpu.BufferBinding{ .buffer = vertex_buffer, .offset = 0 }};
+        const indices_buffer_bind = sdl3.gpu.BufferBinding{ .buffer = indices_buffer, .offset = 0 };
 
         render_pass.bindVertexBuffers(0, &buffer_bind);
+        render_pass.bindIndexBuffer(indices_buffer_bind, .indices_32bit);
 
-        render_pass.drawPrimitives(vertices.len, 1, 0, 0);
+        render_pass.drawIndexedPrimitives(indices.len, 1, 0, 0, 0);
 
         render_pass.end();
         try command_buffer.submit();
