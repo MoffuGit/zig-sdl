@@ -54,19 +54,44 @@ pub fn main() !void {
     var fps_capper = sdl3.extras.FramerateCapper(f64){ .mode = .{ .limited = fps } };
     var total_elapsed_time: f64 = 0.0;
 
-    const vertices = [_]Vertex{ Vertex{ .position = .{
-        0.0, 0.5, 0.0,
-    }, .color = .{
-        1.0, 0.0, 0.0, 1.0,
-    } }, Vertex{ .position = .{
-        -0.5, -0.5, 0.0,
-    }, .color = .{
-        0.0, 1.0, 0.0, 1.0,
-    } }, Vertex{ .position = .{
-        0.5, -0.5, 0.0,
-    }, .color = .{
-        0.0, 0.0, 1.0, 1.0,
-    } } };
+    //TRIANGLE
+    // const vertices = [_]Vertex{ Vertex{ .position = .{
+    //     0.0, 0.5, 0.0,
+    // }, .color = .{
+    //     1.0, 0.0, 0.0, 1.0,
+    // } }, Vertex{ .position = .{
+    //     -0.5, -0.5, 0.0,
+    // }, .color = .{
+    //     0.0, 1.0, 0.0, 1.0,
+    // } }, Vertex{ .position = .{
+    //     0.5, -0.5, 0.0,
+    // }, .color = .{
+    //     0.0, 0.0, 1.0, 1.0,
+    // } } };
+
+    //SQUARE
+    const vertices = [_]Vertex{
+        Vertex{ .position = .{
+            -0.5, 0.5, 0.0,
+        }, .color = .{
+            1.0, 0.0, 0.0, 1.0,
+        } },
+        Vertex{ .position = .{
+            0.5, 0.5, 0.0,
+        }, .color = .{
+            0.0, 1.0, 0.0, 1.0,
+        } },
+        Vertex{ .position = .{
+            -0.5, -0.5, 0.0,
+        }, .color = .{
+            0.0, 0.0, 1.0, 1.0,
+        } },
+        Vertex{ .position = .{
+            0.5, -0.5, 0.0,
+        }, .color = .{
+            1.0, 1.0, 1.0, 1.0,
+        } },
+    };
 
     const vertices_size = @sizeOf(@TypeOf(vertices));
 
@@ -154,7 +179,7 @@ pub fn main() !void {
 
     const color_target_description = [_]sdl3.gpu.ColorTargetDescription{sdl3.gpu.ColorTargetDescription{ .format = ctx.device.getSwapchainTextureFormat(ctx.window), .blend_state = blend }};
 
-    const pipeline_info = sdl3.gpu.GraphicsPipelineCreateInfo{ .vertex_shader = vertex_shader, .fragment_shader = fragment_shader, .primitive_type = .triangle_list, .target_info = sdl3.gpu.GraphicsPipelineTargetInfo{ .color_target_descriptions = &color_target_description }, .vertex_input_state = .{ .vertex_attributes = &vertex_buffer_attributes, .vertex_buffer_descriptions = &vertex_buffer_descriptor } };
+    const pipeline_info = sdl3.gpu.GraphicsPipelineCreateInfo{ .vertex_shader = vertex_shader, .fragment_shader = fragment_shader, .primitive_type = .triangle_strip, .target_info = sdl3.gpu.GraphicsPipelineTargetInfo{ .color_target_descriptions = &color_target_description }, .vertex_input_state = .{ .vertex_attributes = &vertex_buffer_attributes, .vertex_buffer_descriptions = &vertex_buffer_descriptor } };
 
     const pipeline = try ctx.device.createGraphicsPipeline(pipeline_info);
     defer ctx.device.releaseGraphicsPipeline(pipeline);
@@ -186,7 +211,7 @@ pub fn main() !void {
 
         render_pass.bindVertexBuffers(0, &buffer_bind);
 
-        render_pass.drawPrimitives(3, 1, 0, 0);
+        render_pass.drawPrimitives(vertices.len, 1, 0, 0);
 
         render_pass.end();
         try command_buffer.submit();
